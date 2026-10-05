@@ -1,6 +1,22 @@
 <?php
+require_once('koneksi.php');
 require_once('function.php');
 include_once('templates/header.php');
+
+global $koneksi;
+
+// mengambil data user dengan kode terbesar
+$query = mysqli_query($koneksi, "SELECT max(id_user) as kodeTerbesar FROM users");
+$data = mysqli_fetch_array($query);
+$kodeuser = $data['kodeTerbesar'];
+
+// mengambil angka dari kode terbesar menggunakan substr
+$urutan = (int) substr($kodeuser, 3, 3);
+$urutan++;
+
+// membuat kode user baru
+$huruf = "USR";
+$kodeuser = $huruf . sprintf("%02s", $urutan);
 ?>
 
 <!-- Begin Page Content -->
@@ -40,9 +56,7 @@ include_once('templates/header.php');
                     </tfoot>
                     <tbody>
                         <?php
-                        // penomoran auto-increment
                         $no = 1;
-                        // Query untuk memanggil semua data dari tabel users
                         $users = query("SELECT * FROM users");
                         foreach ($users as $user) : ?>
                             <tr>
@@ -64,6 +78,68 @@ include_once('templates/header.php');
 </div>
 <!-- /.container-fluid -->
 
+<!-- Modal Tambah User -->
+<div class="modal fade" id="tambahModal" tabindex="-1" aria-labelledby="tambahModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="tambahModalLabel">Tambah Data User</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form method="post" action="">
+                    <input type="hidden" name="id_user" id="id_user" value="<?= $kodeuser ?>">
+
+                    <div class="form-group row">
+                        <label for="username" class="col-sm-3 col-form-label">Username</label>
+                        <div class="col-sm-8">
+                            <input type="text" class="form-control" id="username" name="username" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label for="password" class="col-sm-3 col-form-label">Password</label>
+                        <div class="col-sm-8">
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label for="user_role" class="col-sm-3 col-form-label">User Role</label>
+                        <div class="col-sm-8">
+                            <select class="form-control" id="user_role" name="user_role">
+                                <option value="admin">Administrator</option>
+                                <option value="operator">Operator</option>
+                            </select>
+                        </div>
+                    </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Keluar</button>
+                <button type="submit" name="simpan" class="btn btn-primary">Simpan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 <?php
+// jika ada tombol simpan diklik
+if (isset($_POST['simpan'])) {
+    if (tambah_user($_POST) > 0) {
+        echo "<script>
+                alert('Data berhasil ditambahkan!');
+                document.location.href = 'users.php';
+              </script>";
+    } else {
+        echo "<script>
+                alert('Data gagal ditambahkan!');
+                document.location.href = 'users.php';
+              </script>";
+    }
+}
+
 include_once('templates/footer.php');
 ?>
